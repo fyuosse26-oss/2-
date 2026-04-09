@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>أكاديمية رؤية المستقبل | د. عبدالرحمن أحمد</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root { --primary: #0a2342; --gold: #c5a059; --bg: #f0f2f5; --white: #ffffff; }
+        .dark-mode { --primary: #1a1a1a; --gold: #d4af37; --bg: #121212; --white: #1e1e1e; }
+        * { box-sizing: border-box; transition: 0.4s; font-family: 'Segoe UI', sans-serif; }
+        body { margin: 0; background: var(--bg); color: var(--primary); }
+        .sidebar { width: 260px; background: var(--primary); color: white; position: fixed; height: 100vh; right: 0; border-left: 4px solid var(--gold); z-index: 1001; padding: 20px; }
+        .nav-item { padding: 12px; margin: 8px 0; border-radius: 12px; cursor: pointer; display: flex; align-items: center; gap: 12px; }
+        .nav-item:hover, .nav-item.active { background: var(--gold); color: var(--primary); font-weight: bold; }
+        .main-content { margin-right: 260px; padding: 30px; }
+        .card { background: var(--white); padding: 25px; border-radius: 25px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); margin-bottom: 25px; border-right: 6px solid var(--gold); }
+        .certificate-box { display: none; background: #fffdf5; border: 5px double var(--gold); padding: 30px; text-align: center; }
+        .certificate-box.active { display: block; }
+        #videoContainer iframe { width: 100%; height: 400px; border-radius: 15px; border: none; }
+    </style>
+</head>
+<body>
+
+    <div id="loginPage" style="height: 100vh; background: var(--primary); display: flex; justify-content: center; align-items: center;">
+        <div class="card" style="width: 380px; text-align: center; border-right: none;">
+            <h1 style="color:var(--primary)">أكاديمية رؤية المستقبل</h1>
+            <input type="text" id="uName" placeholder="الاسم الكامل" style="width:100%; padding:12px; margin:10px 0; border-radius:8px; border:1px solid #ddd;">
+            <input type="password" id="uCode" placeholder="كود الطالب" style="width:100%; padding:12px; margin:10px 0; border-radius:8px; border:1px solid #ddd;">
+            <button onclick="login()" style="width:100%; padding:12px; background:var(--primary); color:var(--gold); border:none; border-radius:8px; font-weight:bold; cursor:pointer;">دخول</button>
+            <p id="err" style="color:red; margin-top:10px;"></p>
+        </div>
+    </div>
+
+    <div id="mainApp" style="display:none;">
+        <div class="sidebar">
+            <h2 style="color:var(--gold); text-align:center;">د. عبدالرحمن</h2>
+            <div class="nav-item active" onclick="show('home')"><i class="fas fa-home"></i> <span>الرئيسية</span></div>
+            <div class="nav-item" onclick="show('cinema')"><i class="fas fa-tv"></i> <span>السينما التعليمية</span></div>
+            <div class="nav-item" onclick="show('cert')"><i class="fas fa-award"></i> <span>شهادتي</span></div>
+            <div class="nav-item" onclick="window.open('https://wa.me/201127197961')"><i class="fab fa-whatsapp"></i> <span>واتساب الدكتور</span></div>
+            <div class="nav-item" style="margin-top:auto; background:#c0392b" onclick="location.reload()"><i class="fas fa-power-off"></i> <span>خروج</span></div>
+        </div>
+
+        <div class="main-content">
+            <div id="home" class="section active">
+                <div class="card">
+                    <h2 id="welcomeMsg"></h2>
+                    <div style="background:#fdf7ea; padding:15px; border-radius:15px; margin-top:10px;">
+                        <strong>رسالة خاصة:</strong> <span id="pNote"></span>
+                    </div>
+                    <p>تقدمك الدراسي: <span id="scoreVal"></span>%</p>
+                </div>
+            </div>
+
+            <div id="cinema" class="section">
+                <div class="card" style="background:#000;">
+                    <div id="videoContainer"></div>
+                </div>
+                <div id="excelLink" style="margin-top:15px;"></div>
+            </div>
+
+            <div id="cert" class="section">
+                <div id="certBox" class="certificate-box">
+                    <h3>شهادة إتمام الدورة</h3>
+                    <p>المحاسب المتميز: <b id="certName"></b></p>
+                    <p>تحت إشراف د. عبدالرحمن أحمد</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // رابط الشيت الخاص بك 
+        const sID = "1T_Sy2rYppoHfvvUsMsZTw-pKsXwofPAL4CaP41HMcYY"; 
+        const url = `https://docs.google.com/spreadsheets/d/${sID}/export?format=csv&gid=0`;
+
+        async function login() {
+            const n = document.getElementById('uName').value.trim();
+            const c = document.getElementById('uCode').value.trim();
+            const res = await fetch(url + `&v=${Date.now()}`);
+            const csv = await res.text();
+            const rows = csv.split('\n').map(r => r.split(','));
+            
+            // البحث عن الطالب في الشيت 
+            const student = rows.find(r => r[0].replace(/"/g, "").trim() === n && r[1].replace(/"/g, "").trim() === c);
+
+            if(student) {
+                document.getElementById('loginPage').style.display='none';
+                document.getElementById('mainApp').style.display='flex';
+                document.getElementById('welcomeMsg').innerText = "مرحباً بك: " + n;
+                document.getElementById('certName').innerText = n;
+                
+                // جلب البيانات من الأعمدة 
+                let score = parseInt(student[4]?.replace(/"/g, "")) || 0;
+                document.getElementById('scoreVal').innerText = score;
+                document.getElementById('pNote').innerText = student[7]?.replace(/"/g, "") || "بالتوفيق يا بطل!";
+                
+                if(score >= 95) document.getElementById('certBox').classList.add('active');
+
+                let v = student[2]?.replace(/"/g, "").trim();
+                if(v) {
+                    let id = v.includes('v=') ? v.split('v=')[1].split('&')[0] : v.split('/').pop();
+                    document.getElementById('videoContainer').innerHTML = `<iframe src="https://www.youtube.com/embed/${id}" allowfullscreen></iframe>`;
+                }
+
+                let ex = student[6]?.replace(/"/g, "").trim();
+                if(ex) {
+                    document.getElementById('excelLink').innerHTML = `<a href="${ex}" target="_blank" style="background:#217346; color:white; padding:15px; border-radius:10px; text-decoration:none; display:block; text-align:center;">فتح شيت الإكسيل التفاعلي</a>`;
+                }
+            } else {
+                document.getElementById('err').innerText = "بيانات الدخول غير صحيحة!";
+            }
+        }
+
+        function show(id) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+        }
+    </script>
+</body>
+</html>
